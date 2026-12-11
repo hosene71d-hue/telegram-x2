@@ -70,7 +70,17 @@ jobs:
 
       - name: Validate source dependencies
         run: |
-          ./gradlew :app:validateGitSetup
+          for attempt in 1 2 3; do
+            echo "Attempt $attempt of 3"
+            if ./gradlew :app:validateGitSetup; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Waiting before retry..."
+              sleep 60
+            fi
+          done
+          exit 1 
 
       - name: Build ARM64 debug APK
         run: |

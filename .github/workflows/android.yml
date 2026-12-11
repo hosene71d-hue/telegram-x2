@@ -1,0 +1,41 @@
+
+name: Telegram X Diagnostic - Preflight
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout Telegram X with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          lfs: true
+          fetch-depth: 1
+
+      - name: Check disk space
+        run: |
+          echo "=== DISK SPACE ==="
+          df -h
+          echo "=== SOURCE SIZE ==="
+          du -sh .
+          echo "=== SUBMODULES ==="
+          git submodule status
+          echo "=== RUST VERSION ==="
+          grep -E 'rust' version.properties || true
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Check build environment
+        run: |
+          java -version
+          echo "Preflight completed."
